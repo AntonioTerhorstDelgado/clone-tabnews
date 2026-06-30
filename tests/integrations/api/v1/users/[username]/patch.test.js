@@ -118,6 +118,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       password: responseBody.password,
       created_at: responseBody.created_at,
       updated_at: responseBody.updated_at,
+      features: [],
     });
 
     expect(uuidVersion(responseBody.id)).toBe(4);
@@ -153,6 +154,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       password: responseBody.password,
       created_at: responseBody.created_at,
       updated_at: responseBody.updated_at,
+      features: [],
     });
 
     expect(uuidVersion(responseBody.id)).toBe(4);
@@ -188,6 +190,7 @@ describe("PATCH /api/v1/users/[username]", () => {
       password: responseBody.password,
       created_at: responseBody.created_at,
       updated_at: responseBody.updated_at,
+      features: [],
     });
 
     expect(uuidVersion(responseBody.id)).toBe(4);
