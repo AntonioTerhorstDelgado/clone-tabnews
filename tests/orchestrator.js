@@ -13,12 +13,12 @@ async function waitForAllServices() {
   await waitForEmailServer();
 
   async function waitForWebServer() {
-    return retry(fecthStatusPage, {
+    return retry(fetchStatusPage, {
       retries: 100,
       maxTimeout: 1000,
     });
 
-    async function fecthStatusPage() {
+    async function fetchStatusPage() {
       const response = await fetch("http://localhost:3000/api/v1/status");
 
       if (response.status !== 200) {
@@ -28,12 +28,12 @@ async function waitForAllServices() {
   }
 
   async function waitForEmailServer() {
-    return retry(fecthEmailPage, {
+    return retry(fetchEmailPage, {
       retries: 100,
       maxTimeout: 1000,
     });
 
-    async function fecthEmailPage() {
+    async function fetchEmailPage() {
       const response = await fetch(emailHttpUrl);
 
       if (response.status !== 200) {
@@ -74,6 +74,10 @@ async function getLastEmail() {
   const emailListResponse = await fetch(`${emailHttpUrl}/messages`);
   const emailListBody = await emailListResponse.json();
   const lastEmailItem = emailListBody.pop();
+
+  if (!lastEmailItem) {
+    return null;
+  }
 
   const emailTextResponse = await fetch(
     `${emailHttpUrl}/messages/${lastEmailItem.id}.plain`,
