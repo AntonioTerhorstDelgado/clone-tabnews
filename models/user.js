@@ -4,6 +4,7 @@ import { ValidationError, NotFoundError } from "infra/errors.js";
 
 async function findOneById(id) {
   const userFound = await runSelectQuery(id);
+
   return userFound;
 
   async function runSelectQuery(id) {
@@ -27,12 +28,14 @@ async function findOneById(id) {
         action: "Verifique se o id está digitado corretamente.",
       });
     }
+
     return results.rows[0];
   }
 }
 
 async function findOneByUsername(username) {
   const userFound = await runSelectQuery(username);
+
   return userFound;
 
   async function runSelectQuery(username) {
@@ -56,6 +59,7 @@ async function findOneByUsername(username) {
         action: "Verifique se o username está digitado corretamente.",
       });
     }
+
     return results.rows[0];
   }
 }
@@ -95,6 +99,7 @@ async function create(userInputValues) {
   await validateUniqueUsername(userInputValues.username);
   await validateUniqueEmail(userInputValues.email);
   await hashPasswordInObject(userInputValues);
+  injectDefaultFeaturesInObject(userInputValues);
 
   const newUser = await runInsertQuery(userInputValues);
   return newUser;
@@ -103,9 +108,9 @@ async function create(userInputValues) {
     const results = await database.query({
       text: `
         INSERT INTO
-          users (username, email, password)
+          users (username, email, password, features)
         VALUES
-          ($1, $2, $3)
+          ($1, $2, $3, $4)
         RETURNING
           *
         ;`,
@@ -113,9 +118,14 @@ async function create(userInputValues) {
         userInputValues.username,
         userInputValues.email,
         userInputValues.password,
+        userInputValues.features,
       ],
     });
     return results.rows[0];
+  }
+
+  function injectDefaultFeaturesInObject(userInputValues) {
+    userInputValues.features = ["read:activation_token"];
   }
 }
 
@@ -135,6 +145,7 @@ async function update(username, userInputValues) {
   }
 
   const userWithNewValues = { ...currentUser, ...userInputValues };
+
   const updatedUser = await runUpdateQuery(userWithNewValues);
   return updatedUser;
 
@@ -160,6 +171,7 @@ async function update(username, userInputValues) {
         userWithNewValues.password,
       ],
     });
+
     return results.rows[0];
   }
 }
