@@ -1,4 +1,3 @@
-// Tests for POST /api/v1/migrations
 import { version as uuidVersion } from "uuid";
 import orchestrator from "tests/orchestrator.js";
 
@@ -27,10 +26,10 @@ describe("GET /api/v1/users/[username]", () => {
         id: responseBody.id,
         username: "MesmoCase",
         email: createdUser.email,
+        features: [],
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
-        features: [],
       });
 
       expect(uuidVersion(responseBody.id)).toBe(4);
@@ -55,10 +54,10 @@ describe("GET /api/v1/users/[username]", () => {
         id: responseBody.id,
         username: "CaseDiferente",
         email: createdUser.email,
+        features: [],
         password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
-        features: [],
       });
 
       expect(uuidVersion(responseBody.id)).toBe(4);
@@ -70,8 +69,11 @@ describe("GET /api/v1/users/[username]", () => {
       const response = await fetch(
         "http://localhost:3000/api/v1/users/UsuarioInexistente",
       );
+
       expect(response.status).toBe(404);
+
       const responseBody = await response.json();
+
       expect(responseBody).toEqual({
         name: "NotFoundError",
         message: "O username informado não foi encontrado no sistema.",
