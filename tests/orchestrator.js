@@ -5,6 +5,7 @@ import database from "infra/database.js";
 import migrator from "models/migrator.js";
 import user from "models/user.js";
 import session from "models/session.js";
+import activation from "models/activation.js";
 
 const emailHttpUrl = `http://${process.env.EMAIL_HTTP_HOST}:${process.env.EMAIL_HTTP_PORT}`;
 
@@ -13,12 +14,12 @@ async function waitForAllServices() {
   await waitForEmailServer();
 
   async function waitForWebServer() {
-    return retry(fecthStatusPage, {
+    return retry(fetchStatusPage, {
       retries: 100,
       maxTimeout: 1000,
     });
 
-    async function fecthStatusPage() {
+    async function fetchStatusPage() {
       const response = await fetch("http://localhost:3000/api/v1/status");
 
       if (response.status !== 200) {
@@ -28,12 +29,12 @@ async function waitForAllServices() {
   }
 
   async function waitForEmailServer() {
-    return retry(fecthEmailPage, {
+    return retry(fetchEmailPage, {
       retries: 100,
       maxTimeout: 1000,
     });
 
-    async function fecthEmailPage() {
+    async function fetchEmailPage() {
       const response = await fetch(emailHttpUrl);
 
       if (response.status !== 200) {
@@ -75,6 +76,10 @@ async function getLastEmail() {
   const emailListBody = await emailListResponse.json();
   const lastEmailItem = emailListBody.pop();
 
+  if (!lastEmailItem) {
+    return null;
+  }
+
   const emailTextResponse = await fetch(
     `${emailHttpUrl}/messages/${lastEmailItem.id}.plain`,
   );
@@ -82,6 +87,15 @@ async function getLastEmail() {
 
   lastEmailItem.text = emailTextBody;
   return lastEmailItem;
+}
+
+function extractUUID(text) {
+  const match = text.match(/[0-9a-fA-F-]{36}/);
+  return match ? match[0] : null;
+}
+
+async function activateUser(inactiveUser) {
+  return await activation.activateUserByUserId(inactiveUser.id);
 }
 
 const orchestrator = {
@@ -92,6 +106,8 @@ const orchestrator = {
   createSession,
   deleteAllEmails,
   getLastEmail,
+  extractUUID,
+  activateUser,
 };
 
 export default orchestrator;
